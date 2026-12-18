@@ -1,8 +1,10 @@
+import pytest
+
 from pages.dashboard_page import DashboardPage
 from pages.home_page import HomePage
 from pages.login_page import LoginPage
 
-
+@pytest.mark.order(2)
 def test_login_rejects_invalid_credentials(driver):
     home = HomePage(driver)
     login = LoginPage(driver)
@@ -15,7 +17,7 @@ def test_login_rejects_invalid_credentials(driver):
     login.clear_username()
     login.clear_password()
 
-
+@pytest.mark.order(3)
 def test_login_accepts_valid_credentials(logged_in_driver):
     dashboard = DashboardPage(logged_in_driver)
     dashboard.is_dashboard_loaded()
