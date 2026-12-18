@@ -42,7 +42,7 @@ jobs:
       - name: Install Appium and Android driver
         run: |
           npm install --global appium@2
-          appium driver install uiautomator2
+          appium driver install uiautomator2@3
 
       - name: Verify APK
         run: test -f "$ANDROID_APP_PATH"
