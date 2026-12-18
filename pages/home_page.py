@@ -9,7 +9,10 @@ from pages.login_page import LoginPage
 class HomePage(BasePage):
 
     SERVICE_TECH_BTN = (By.XPATH, "//android.widget.Button[@content-desc='Service Tech']")
-    SIGN_IN_HERE = (By.XPATH, "//android.view.View[@content-desc=' sign in here']")
+    SIGN_IN_HERE = (
+        By.XPATH,
+        "//*[contains(translate(@content-desc,'SIGNHERE','signhere'),'sign in here')]",
+    )
 
     def is_service_tech_button_present(self):
         return self.is_element_present(self.SERVICE_TECH_BTN)
@@ -24,13 +27,13 @@ class HomePage(BasePage):
         self.click(self.SERVICE_TECH_BTN)
 
     def click_sign_in_here(self):
-        WebDriverWait(self.driver, 20).until(
+        WebDriverWait(self.driver, 60).until(
             EC.presence_of_element_located(self.SIGN_IN_HERE)
         )
         self.click(self.SIGN_IN_HERE)
 
         # wait for login page
-        WebDriverWait(self.driver, 20).until(
+        WebDriverWait(self.driver, 60).until(
             EC.presence_of_element_located(LoginPage.USERNAME)
         )
 

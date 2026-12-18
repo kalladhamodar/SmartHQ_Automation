@@ -8,13 +8,14 @@ export ANDROID_DEVICE_NAME="$DEVICE"
 export ANDROID_UDID="$DEVICE"
 echo "Using device: $DEVICE"
 
-appium --log-level warn > appium.log 2>&1 &
-APPIUM_PID=$!
-sleep 8
-
+# Appium is started by the pytest 'appium_service' fixture (conftest.py);
+# starting a second server here would conflict on port 4723.
 set +e
-python -m pytest -v
+python -m pytest -v -rA --show-capture=all
 RESULT=$?
-kill $APPIUM_PID 2>/dev/null
+if [ $RESULT -ne 0 ]; then
+  echo "===== LOGCAT (app/crash related) ====="
+  adb logcat -d -t 400 | grep -iE "smarthq|AndroidRuntime|FATAL|ANR" | tail -100 || true
+fi
 exit $RESULT
 

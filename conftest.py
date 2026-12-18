@@ -174,3 +174,15 @@ def pytest_runtest_makereport(item, call):
                 name="Failure Screenshot",
                 attachment_type=AttachmentType.PNG
             )
+            try:
+                src = driver.page_source
+                print("\n===== PAGE SOURCE ON FAILURE =====\n", src[:6000])
+                print("===== CURRENT PACKAGE/ACTIVITY =====",
+                      driver.current_package, driver.current_activity)
+                allure.attach(
+                    src,
+                    name="Page Source",
+                    attachment_type=AttachmentType.XML
+                )
+            except Exception:
+                pass
