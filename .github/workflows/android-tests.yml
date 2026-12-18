@@ -1,3 +1,4 @@
+
 name: Android UI tests
 
 on:
@@ -13,10 +14,11 @@ jobs:
   android-ui-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+
     env:
       ANDROID_APP_PATH: app/SmartHQ.apk
-      ANDROID_DEVICE_NAME: emulator-5554
       ANDROID_PLATFORM_VERSION: "12"
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -43,10 +45,10 @@ jobs:
           npm install --global appium@4.0.0-beta.6
           appium driver install uiautomator2@9.0.2
 
-      - name: Verify APK is available
+      - name: Verify APK
         run: test -f "$ANDROID_APP_PATH"
 
-      - name: Verify test credentials are configured
+      - name: Verify credentials
         env:
           SMARTHQ_USERNAME: ${{ secrets.SMARTHQ_USERNAME }}
           SMARTHQ_PASSWORD: ${{ secrets.SMARTHQ_PASSWORD }}
@@ -63,8 +65,42 @@ jobs:
           api-level: 31
           target: google_apis
           arch: x86_64
+          profile: pixel_2
           emulator-options: -no-window -no-audio -no-boot-anim
-          script: python -m pytest
+          script: |
+            echo "Checking connected devices..."
+            adb devices -l
+
+            DEVICE=$(adb devices | awk '/emulator-.*device$/{print $1; exit}')
+
+            if [ -z "$DEVICE" ]; then
+              echo "ERROR: No Android emulator detected"
+              exit 1
+            fi
+
+            echo "Using Android device: $DEVICE"
+
+            export ANDROID_DEVICE_NAME="$DEVICE"
+            export ANDROID_UDID="$DEVICE"
+
+            adb -s "$DEVICE" wait-for-device
+
+            for i in {1..30}; do
+              BOOT_STATUS=$(adb -s "$DEVICE" shell getprop sys.boot_completed | tr -d '\r')
+              if [ "$BOOT_STATUS" = "1" ]; then
+                break
+              fi
+              sleep 2
+            done
+
+            if [ "$BOOT_STATUS" != "1" ]; then
+              echo "ERROR: Emulator boot timed out"
+              exit 1
+            fi
+
+            echo "Emulator boot completed successfully"
+
+            python -m pytest -v
 
       - name: Upload Allure results
         if: always()
